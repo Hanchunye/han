@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>个人简历</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            /* 父相子绝实现整体居中 */
+            position: relative;
+        }
+
+        /* 简历主容器：严格按8行顺序布局 */
+        .resume-box {
+            width: 900px;
+            border: 1px solid #999;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            /* 7列：标签+内容+标签+内容+标签+内容+照片 */
+            display: grid;
+            grid-template-columns: 80px 120px 80px 120px 80px 180px 140px;
+            /* 8行：严格对应你要求的顺序 */
+            grid-template-rows: 
+                50px    /* 标题 */
+                60px    /* 第1行：姓名性别年龄 */
+                60px    /* 第2行：籍贯电话邮箱 */
+                60px    /* 第3行：学历健康婚姻 */
+                60px    /* 第4行：求职意向专业院校 */
+                80px    /* 第5行：技能证书 */
+                80px    /* 第6行：个人特长爱好 */
+                120px   /* 第7行：项目经历 */
+                auto;   /* 第8行：自我评价 */
+        }
+
+        /* 标题 */
+        .resume-title {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 50px;
+            border-bottom: 1px solid #999;
+        }
+
+        /* 单元格通用样式 */
+        .cell {
+            border: 1px solid #999;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* 左侧灰色标签 */
+        .label {
+            background-color: #d9d9d9;
+            justify-content: center;
+        }
+
+        /* ========== 照片：固定跨第1-3行，绝不影响其他行 ========== */
+        .photo {
+            grid-column: 7;
+            grid-row: 2 / 5; /* 精准跨前3行 */
+            position: relative;
+            padding: 0;
+        }
+        .photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s;
+        }
+        .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            color: #fff;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .photo:hover img { opacity: 0.5; }
+        .photo:hover .play-icon { opacity: 1; }
+
+        /* ========== 严格按你要求的顺序写每一行 ========== */
+        /* 第1行：姓名、性别、年龄 */
+        .row1-name-label { grid-column:1; grid-row:2; }
+        .row1-name { grid-column:2; grid-row:2; }
+        .row1-gender-label { grid-column:3; grid-row:2; }
+        .row1-gender { grid-column:4; grid-row:2; }
+        .row1-age-label { grid-column:5; grid-row:2; }
+        .row1-age { grid-column:6; grid-row:2; }
+
+        /* 第2行：籍贯、联系电话、电子邮箱 */
+        .row2-native-label { grid-column:1; grid-row:3; }
+        .row2-native { grid-column:2; grid-row:3; }
+        .row2-phone-label { grid-column:3; grid-row:3; }
+        .row2-phone { grid-column:4; grid-row:3; }
+        .row2-email-label { grid-column:5; grid-row:3; }
+        .row2-email { grid-column:6; grid-row:3; }
+
+        /* 第3行：学历、健康状况、婚姻状况 */
+        .row3-edu-label { grid-column:1; grid-row:4; }
+        .row3-edu { grid-column:2; grid-row:4; }
+        .row3-health-label { grid-column:3; grid-row:4; }
+        .row3-health { grid-column:4; grid-row:4; }
+        .row3-marriage-label { grid-column:5; grid-row:4; }
+        .row3-marriage { grid-column:6; grid-row:4; }
+
+        /* 第4行：求职意向、专业、毕业院校 —— 固定在第4行！ */
+        .row4-job-label { grid-column:1; grid-row:5; }
+        .row4-job { grid-column:2; grid-row:5; }
+        .row4-major-label { grid-column:3; grid-row:5; }
+        .row4-major { grid-column:4; grid-row:5; }
+        .row4-school-label { grid-column:5; grid-row:5; }
+        .row4-school { grid-column:6; grid-row:5; }
+
+        /* 第5行：技能证书 */
+        .row5-skill-label { grid-column:1; grid-row:6; background:#d9d9d9; align-items:flex-start; padding-top:10px; }
+        .row5-skill { grid-column:2 / -1; grid-row:6; justify-content:center; }
+
+        /* 第6行：个人特长爱好 */
+        .row6-hobby-label { grid-column:1; grid-row:7; background:#d9d9d9; align-items:flex-start; padding-top:10px; }
+        .row6-hobby { grid-column:2 / -1; grid-row:7; justify-content:center; }
+
+        /* 第7行：项目经历 */
+        .row7-project-label { grid-column:1; grid-row:8; background:#d9d9d9; align-items:flex-start; padding-top:10px; }
+        .row7-project { grid-column:2 / -1; grid-row:8; justify-content:center; }
+
+        /* 第8行：自我评价 */
+        .row8-eval-label { grid-column:1; grid-row:9; background:#d9d9d9; align-items:flex-start; padding-top:10px; }
+        .row8-eval { grid-column:2 / -1; grid-row:9; line-height:1.6; align-items:flex-start; padding:10px; }
+
+        /* 固定广告 */
+        .ad {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            width: 180px;
+            height: 180px;
+            background: #ff4444;
+            color: #fff;
+            text-align: center;
+            line-height: 180px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 固定定位广告 -->
+    <div class="ad">固定广告</div>
+
+    <div class="resume-box">
+        <!-- 标题 -->
+        <div class="resume-title">个人简历</div>
+
+        <!-- ========== 第1行 ========== -->
+        <div class="cell label row1-name-label">姓名</div>
+        <div class="cell row1-name">韩春烨</div>
+        <div class="cell label row1-gender-label">性别</div>
+        <div class="cell row1-gender">女</div>
+        <div class="cell label row1-age-label">年龄</div>
+        <div class="cell row1-age">20</div>
+
+        <!-- 照片（跨前3行） -->
+        <div class="photo">
+            <img src="han2 .jpg" alt="证件照">
+            <div class="play-icon">▶</div>
+        </div>
+
+        <!-- ========== 第2行 ========== -->
+        <div class="cell label row2-native-label">籍贯</div>
+        <div class="cell row2-native">山东济南</div>
+        <div class="cell label row2-phone-label">联系电话</div>
+        <div class="cell row2-phone">13224431</div>
+        <div class="cell label row2-email-label">电子邮箱</div>
+        <div class="cell row2-email">2761722154@qq.com</div>
+
+        <!-- ========== 第3行 ========== -->
+        <div class="cell label row3-edu-label">学历</div>
+        <div class="cell row3-edu">本科</div>
+        <div class="cell label row3-health-label">健康状况</div>
+        <div class="cell row3-health">健康</div>
+        <div class="cell label row3-marriage-label">婚姻状况</div>
+        <div class="cell row3-marriage">未婚</div>
+
+        <!-- ========== 第4行：求职意向固定在这里！ ========== -->
+        <div class="cell label row4-job-label">求职意向</div>
+        <div class="cell row4-job">前端开发</div>
+        <div class="cell label row4-major-label">专业</div>
+        <div class="cell row4-major">计算机科学与技术</div>
+        <div class="cell label row4-school-label">毕业院校</div>
+        <div class="cell row4-school">烟台理工学院</div>
+
+        <!-- ========== 第5行 ========== -->
+        <div class="cell row5-skill-label">技能证书</div>
+        <div class="cell row5-skill">无</div>
+
+        <!-- ========== 第6行 ========== -->
+        <div class="cell row6-hobby-label">个人特长<br>与爱好</div>
+        <div class="cell row6-hobby">无</div>
+
+        <!-- ========== 第7行 ========== -->
+        <div class="cell row7-project-label">项目经历</div>
+        <div class="cell row7-project">无</div>
+
+        <!-- ========== 第8行 ========== -->
+        <div class="cell row8-eval-label">自我评价</div>
+        <div class="cell row8-eval">
+            我是烟台理工学院信息工程学院学生，来自济南。学习上态度端正，专注专业知识与编程实践，注重理论结合实操，不断提升技术能力与逻辑思维。生活中待人真诚、团结同学，适应力强，能快速融入集体，具备良好沟通与协作意识。思想积极向上，遵守校规校纪，有责任心与集体荣誉感。我勤奋踏实、乐于钻研，善于总结反思，面对问题勇于突破。未来将继续深耕专业，提升综合素养，以扎实学识与积极心态迎接挑战，努力成长为合格的工科应用型人才。
+        </div>
+    </div>
+</body>
+</html>
